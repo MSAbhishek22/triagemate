@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriageMate — an issue triage agent for open-source maintainers</title>
+<meta name="description" content="TriageMate reads a public GitHub repo's open issues, sorts them, shows its reasons, and drafts the work — you approve the plan.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <span class="brand">TriageMate</span>
+    <span class="head-note">Homingo Hack Days · Edition 01 · Agents track</span>
+    <button type="button" id="motion-toggle" class="mini-btn" aria-pressed="false">Motion: full</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">An agent for the issues pile</p>
+        <h1>The issues pile, sorted before your coffee cools.</h1>
+        <p class="lede">TriageMate reads a public GitHub repository's open issues, works out which are bugs, which reports are missing the basics, which two are the same problem said twice — and drafts the replies. You approve the plan. Nothing is posted in your name.</p>
+        <p class="hero-actions">
+          <a class="btn btn-red" href="#desk">Open the desk</a>
+          <span class="hero-fine">Works on any public repo. No key, no sign-in, read-only.</span>
+        </p>
+      </div>
+      <div class="stack-scene" aria-hidden="true">
+        <div class="card-stack" id="card-stack">
+          <div class="index-card card-a">
+            <span class="pin"></span>
+            <p class="ic-num">#15192 · tailwindlabs/tailwindcss</p>
+            <p class="ic-title">`border-collapse: collapse` is problematic in Safari</p>
+            <p class="ic-tag">read: bug · quiet for a long while</p>
+          </div>
+          <div class="index-card card-b">
+            <span class="pin"></span>
+            <p class="ic-num">#17246 · tailwindlabs/tailwindcss</p>
+            <p class="ic-title">CLI Watch never end — 2 CPU cores at 100%</p>
+            <p class="ic-tag">read: bug · report has the basics</p>
+          </div>
+          <div class="index-card card-c">
+            <span class="pin"></span>
+            <p class="ic-num">#16784 · tailwindlabs/tailwindcss</p>
+            <p class="ic-title">npx watch is case sensitve</p>
+            <p class="ic-tag">read: bug · no label yet</p>
+          </div>
+        </div>
+        <p class="stack-caption">Real open issues from a public repo, read on 23 Nov 2026.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">01 — The problem</p>
+      <h2>Maintainers sort before they can fix.</h2>
+      <div class="cols">
+        <p>Every open-source project has the same pile: bug reports with no steps to reproduce them, the same fault filed twice in different words, questions nobody answered, and good reports sitting untouched for a year. None of it is hard to judge — it is just a lot of reading before any real work starts.</p>
+        <p>So the pile grows. New contributors cannot tell what matters, users repeat themselves because nobody replied, and the maintainer's first hour goes on sorting instead of fixing. The cost is not the fixing. It is the triage.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <p class="kicker">02 — The fix</p>
+      <h2>One pass, in the order a maintainer would do it.</h2>
+      <ol class="steps">
+        <li><strong>Read.</strong> The agent fetches the open issues from GitHub, least-recently-touched first — the neglected end of the pile.</li>
+        <li><strong>Classify.</strong> Each issue is read as a bug, a feature request, a question, a docs matter, or honestly "needs a look". The words that decided it are printed on the card.</li>
+        <li><strong>Check.</strong> Bug reports are checked for the basics: steps to reproduce, the version, the system. What is missing is listed, and a short reply asking for exactly that is drafted.</li>
+        <li><strong>Link.</strong> Titles are compared pairwise; near-identical wording is flagged as a likely duplicate, with the match shown.</li>
+        <li><strong>Rank.</strong> Every issue gets a rank score, and every point in it is a reason written in plain words — how long it has waited, how many people are in the thread, whether one reply would unblock it.</li>
+        <li><strong>Hand over.</strong> The plan is a list you tick. Ticked items export as a markdown checklist to work through in GitHub. The agent never posts, labels or closes anything itself.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- THE APP -->
+  <section class="section" id="desk">
+    <div class="wrap">
+      <p class="kicker">03 — The desk</p>
+      <h2>Put a repository on the desk.</h2>
+
+      <form id="triage-form" class="triage-form">
+        <label class="field-label" for="repo-input">GitHub repository</label>
+        <div class="field-row">
+          <input id="repo-input" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                 placeholder="owner/repo — or paste a GitHub link" value="tailwindlabs/tailwindcss">
+          <button type="submit" id="run-btn" class="btn btn-red">Run triage</button>
+        </div>
+      </form>
+
+      <div class="quick-row">
+        <span class="quick-label">Try a real repo:</span>
+        <button type="button" class="chip" data-repo-chip="tailwindlabs/tailwindcss">tailwindlabs/tailwindcss</button>
+        <button type="button" class="chip" data-repo-chip="vuejs/core">vuejs/core</button>
+        <button type="button" class="chip" data-repo-chip="sindresorhus/awesome">sindresorhus/awesome</button>
+        <button type="button" class="chip chip-sample" id="sample-btn">Load the captured sample instead</button>
+      </div>
+
+      <p id="app-status" class="app-status" role="status" hidden></p>
+
+      <div id="results" hidden>
+        <div id="summary-strip" class="summary-strip"></div>
+
+        <div class="board-head">
+          <h3>The board</h3>
+          <div id="filters" class="filters" role="group" aria-label="Filter the board"></div>
+        </div>
+        <div id="board" class="board"></div>
+
+        <div id="plan-panel" class="plan-panel">
+          <div class="plan-head">
+            <h3>The plan</h3>
+            <p class="plan-sub">Tick what you agree with. Only ticked items go into the export.</p>
+          </div>
+          <div id="plan-list" class="plan-list"></div>
+          <div class="export-bar">
+            <span id="chosen-count" class="chosen-count">0 actions ticked</span>
+            <button type="button" id="tick-all" class="mini-btn">Tick all</button>
+            <button type="button" id="tick-none" class="mini-btn">Clear ticks</button>
+            <button type="button" id="copy-plan" class="mini-btn">Copy plan</button>
+            <button type="button" id="download-plan" class="btn btn-ink">Download plan (.md)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUTCOME -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <p class="kicker">04 — What a pass gives you</p>
+      <h2>An hour of sorting, done in one read.</h2>
+      <div class="cols">
+        <p>At the end of a pass you hold three things: a board where every issue carries its read and its reasons, a ranked order to work in, and a checklist of small, concrete actions — labels to add, replies already drafted, duplicates to link, old issues to make a decision on.</p>
+        <p>The numbers for any repo appear in the desk itself, counted from the run you just did — this page does not quote figures it has not measured. Run it on your own project and the pile is the same one you already know, only sorted.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIMITS -->
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">Honest limits</p>
+      <h2>What it does not do.</h2>
+      <ul class="limits">
+        <li><strong>Read-only, on purpose.</strong> TriageMate never asks for a GitHub token, so it cannot post, label or close anything. The plan is yours to carry out.</li>
+        <li><strong>It reads words, not minds.</strong> The classification works from titles, text and labels, and prints its signals. When the signal is weak it says "needs a look" instead of guessing.</li>
+        <li><strong>GitHub's free limit applies.</strong> With no key, the API allows 60 requests an hour per connection. A pass reads at most 200 open issues (the least-recently-updated ones) and says so.</li>
+        <li><strong>The sample is a sample.</strong> The offline sample is real issues captured from tailwindlabs/tailwindcss on 23 Nov 2026, kept for the moments the API limit is hit. It is labelled wherever it appears. Everything else on this page is fetched live.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <span>Built by M S Abhishek for <a href="https://hackathon.homingo.co.in/" target="_blank" rel="noopener">Homingo Hack Days, Edition 01</a> — Agents track.</span>
+    <span class="foot-note">Data: the public GitHub API, read live. No tracking, no accounts.</span>
+  </div>
+</footer>
+
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

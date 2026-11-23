@@ -1,0 +1,51 @@
+# TriageMate — an issue triage agent for open-source maintainers
+
+TriageMate reads a public GitHub repository's open issues, works out which are bugs, which reports are missing the basics, and which two are the same problem said twice — then ranks the pile and drafts the replies. The maintainer approves the plan. Nothing is posted in anyone's name.
+
+Built for **Homingo Hack Days, Edition 01** (open theme: AI for real problems) — **Agents track**. Event: https://hackathon.homingo.co.in/
+
+## The problem, in one breath
+Every open-source project has the same pile: bug reports with no steps to reproduce them, the same fault filed twice in different words, questions nobody answered, good reports untouched for a year. The maintainer's first hour goes on sorting, not fixing. TriageMate does the sorting pass and shows its work.
+
+## What it does
+- **Read** — fetches the open issues from the public GitHub API, least-recently-touched first (the neglected end), up to 200.
+- **Classify** — each issue is read as a bug, feature request, question, docs matter, or honestly "needs a look". The exact words and labels behind the read are printed on the card, so anyone can check it against the real issue.
+- **Check** — bug reports are checked for the basics: steps to reproduce, the version, the system. Missing pieces are listed, and a short reply asking for exactly those pieces is drafted.
+- **Link** — issue titles are compared pairwise; near-identical wording is flagged as a likely duplicate, with the match strength shown.
+- **Rank** — a priority score per issue, and every point in it is a plain reason: how long it has waited, how many people are in the thread, whether one reply unblocks it.
+- **Hand over** — the plan is a tick list. Ticked actions export as a markdown checklist to work through in GitHub.
+
+## Run it
+It is a static site — no build step, no key, no sign-in.
+
+```bash
+# any static server, e.g.
+python3 -m http.server 5173
+# open http://localhost:5173
+```
+
+Type any public repo as `owner/repo` (or paste a GitHub link) and press **Run triage**. If GitHub's free rate limit is used up, the page says so and offers a captured sample instead — real issues taken from `tailwindlabs/tailwindcss` on 23 Nov 2026, labelled as a sample wherever it appears.
+
+## How it is built
+- `js/core.js` — the whole agent brain as pure functions: repo-input parsing, classification, missing-basics checks, duplicate detection (Jaccard similarity on title words), staleness, priority scoring, plan building, markdown export. It runs in the browser and in the Node tests unchanged.
+- `js/data.js` — the GitHub API layer (repo + issues, pull requests filtered out, 404 / rate-limit / network errors turned into plain sentences) and the sample loader.
+- `js/app.js` — the page: summary strip, filterable board, tickable plan, clipboard + download export, per-repo tick persistence in localStorage.
+- `index.html` + `css/styles.css` — the landing (problem → the fix → the desk → what a pass gives you → honest limits) in the "Triage Desk" identity: paper, ink, a red pencil. The reasoning is in `design/DESIGN_CONSTITUTION.md`.
+
+## Tests
+```bash
+node tests/core.test.js   # 24 checks, no dependencies
+python3 qa/run_qa.py      # browser QA in Chromium — 24 checks (needs playwright)
+```
+The Node tests pin the core to **real issues** captured from the GitHub API (`tests/fixture-issues.json` — tailwindlabs/tailwindcss, captured 23 Nov 2026; a test fixture and the app's offline sample only — the app itself fetches live). A few small hand-made cases test single rules and are marked as such in the test file. The browser QA drives the real page: sample flow, filters, plan ticks, the markdown download, bad input, and error handling.
+
+## What existed before 21 Nov 2026
+Nothing of TriageMate. It was designed and built inside the Homingo build window (21 Nov – 6 Dec 2026). The only outside pieces are the public GitHub API and system font stacks. No libraries, no frameworks.
+
+## AI tools used (as the event asks)
+The code was written with an AI coding assistant (Claude, by Anthropic) under the author's direction, and reviewed and tested by the author. The app itself uses **no AI model at runtime** — its judgements are plain rules whose signals are printed on every card, so a maintainer can check each one. That is a deliberate choice: triage a maintainer cannot audit is triage they cannot trust.
+
+## Limits, plainly
+- **Read-only by design.** TriageMate never asks for a GitHub token, so it cannot post, label or close anything. The approved plan is a checklist you carry out yourself.
+- **It reads words, not minds.** Classification works from titles, text and labels. When the signal is weak it says "needs a look" rather than guessing.
+- **GitHub's free limit applies:** 60 API requests an hour per connection with no key. A pass reads at most 200 open issues and says so on the page.

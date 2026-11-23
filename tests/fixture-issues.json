@@ -1,0 +1,270 @@
+{
+ "source": "https://api.github.com/repos/tailwindlabs/tailwindcss/issues (state=open)",
+ "captured": "2026-11-23",
+ "note": "Real issues captured live for tests only. The app itself always fetches live from the GitHub API.",
+ "issues": [
+  {
+   "number": 15005,
+   "title": "@property isn't supported in shadow roots",
+   "body": "**What version of Tailwind CSS are you using?**\r\n\r\nFor example: `4.0.0-alpha.34`\r\n\r\n**What build tool (or framework if it abstracts the build tool) are you using?**\r\n\r\nWeb components with shadow roots.\r\n\r\n**What version of Node.js are you using?**\r\n\r\nv22.2.0\r\n\r\n**What browser are you using?**\r\n\r\nChrome\r\n\r\n**What operating system are you using?**\r\n\r\nmacOS\r\n\r\n**Reproduction URL**\r\n\r\nhttps://github.com/blittle/tw-shadow\r\n\r\n**Describe your issue**\r\n\r\nTailwind v4 uses `@property` to define defaults for custom properties. At the moment, shadow roots do _not support_ `@property`. It used to be explicitly denied in the spec, but it looks like there's talk on adding it: https://github.com/w3c/css-hou",
+   "labels": [
+    {
+     "name": "v4"
+    }
+   ],
+   "created_at": "2024-11-14T20:09:53Z",
+   "updated_at": "2026-03-30T09:13:27Z",
+   "comments": 33,
+   "user": {
+    "login": "blittle"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/15005"
+  },
+  {
+   "number": 15045,
+   "title": "[v4] `addComponents` is adding styles to `@layer utilities` instead of `@layer components`",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\r\n\r\n**What version of Tailwind CSS are you using?**\r\n\r\nv4.0.0-alpha.34\r\n\r\n**What build tool (or framework if it abstracts the build tool) are you using?**\r\n\r\n`@tailwindcss/cli`\r\n\r\n**Reproduction URL**\r\n\r\nhttps://github.com/saadeghi/tw4-component-layer-issue\r\n\r\n**Describe your issue**\r\n\r\nThese are the layers in output CSS file:\r\n```\r\n@layer theme, base, components, utilities;\r\n```\r\n**Expectation**  \r\nIt's expected for `addComponents` to add styles to `@layer components`  \r\n\r\n**Current behavior**  \r\nCurrently ",
+   "labels": [
+    {
+     "name": "v4"
+    },
+    {
+     "name": "backwards compatibility"
+    }
+   ],
+   "created_at": "2024-11-19T20:07:19Z",
+   "updated_at": "2025-11-13T15:56:21Z",
+   "comments": 19,
+   "user": {
+    "login": "saadeghi"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/15045"
+  },
+  {
+   "number": 15192,
+   "title": "`border-collapse: collapse` is problematic in Safari",
+   "body": "Preflight styles set `border-collapse: collapse`, which bugs how semi-transparent borders are rendered in Safari.\r\n\r\nGiven this CSS:\r\n```css\r\ntable {\r\n  border-collapse: collapse;\r\n}\r\n\r\nth, td {\r\n  border-bottom: 1px solid rgba(0, 0, 0, 0.25);\r\n}\r\n```\r\n\r\nChrome and Firefox render the border once:\r\n\r\n<img src=\"https://github.com/user-attachments/assets/31dc069e-b349-4463-85c0-e08187c78c4e\" width=\"433\" />\r\n\r\nSafari renders the border twice, so it appears stronger:\r\n\r\n<img src=\"https://github.com/user-attachments/assets/dd79834c-52be-441f-8c00-7f343bc5c845\" width=\"433\" />\r\n\r\nMore of a Safari than a Tailwind issue per se, but the blast radius for using a potentially bugged property is quite larg",
+   "labels": [],
+   "created_at": "2024-11-26T08:54:54Z",
+   "updated_at": "2024-11-26T18:32:44Z",
+   "comments": 2,
+   "user": {
+    "login": "vladmoroz"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/15192"
+  },
+  {
+   "number": 15864,
+   "title": "[v4] preflight removed margins conflicts with web-component :host styles",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\n\n**What version of Tailwind CSS are you using?**\n\nv4.0.0\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\n@tailwindcss/vite@4.0.0, vite@6.0.11, @material/web@2.2.0\n\n**What version of Node.js are you using?**\n\nv22.9.0\n\n**What browser are you using?**\n\nFirefox 134.0.2, Chromium 132.0.6834.83\n\n**What operating system are you using?**\n\nKubuntu 24.10.\n\n**Reproduction URL**\nhttps://github.com/nilshelmig/tailwindcss-4-webcomponents-bug\n\n```bash\nnpm ci\nnpm start\n```\n\n**Describe you",
+   "labels": [],
+   "created_at": "2025-01-25T19:05:19Z",
+   "updated_at": "2026-02-05T06:28:11Z",
+   "comments": 11,
+   "user": {
+    "login": "nilshelmig"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/15864"
+  },
+  {
+   "number": 16364,
+   "title": "[v4] Angular compilation errors in Docker are preventing TailwindCSS from working.",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\n\n**What version of Tailwind CSS are you using?**\n\nTailwindCSS v4.0\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\n- Docker Desktop 4.38.0\n- Node:22-alpine\n- Angular 19.1.4 (CLI, Core)\n- Typescript 5.7.2\n- PostCSS 8.5.1\n- TailwindCSS 4.0.4\n\n**What version of Node.js are you using?**\nNode:22-alpine (Docker image)\n\n**What browser are you using?**\nChrome\n\n**What operating system are you using?**\nWindows 11 Pro 64-bit\n\n**Reproduction URL**\nhttps://github.com/johnadrian63/tailw",
+   "labels": [],
+   "created_at": "2025-02-08T05:46:06Z",
+   "updated_at": "2025-12-25T16:23:12Z",
+   "comments": 10,
+   "user": {
+    "login": "johnadrian63"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/16364"
+  },
+  {
+   "number": 16418,
+   "title": "Nested CSS output by Tailwind during dev mode doesn't work in Chrome",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\n\n**What version of Tailwind CSS are you using?**\n\nFor example: v4.0.6\n\n**What browser are you using?**\n\nThis bug appears on Chrome but not in Firefox.\n\n| Firefox | Chrome |\n|-|-|\n| <img width=\"1190\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/d457c400-d93c-4e1a-aa6a-6f5676134a2e\" /> | <img width=\"1264\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/072928a7-2348-4860-9624-3ce718e74d04\" /> |\n| No bug, works as expected. | Buggy, colors are incorrect. |\n\n**Reproduction URL**\n\nhttp",
+   "labels": [],
+   "created_at": "2025-02-11T03:11:06Z",
+   "updated_at": "2025-02-11T20:25:59Z",
+   "comments": 5,
+   "user": {
+    "login": "dhruvkb"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/16418"
+  },
+  {
+   "number": 16531,
+   "title": "hover in v4 relies on a feature that is buggy in Chromium-based browsers",
+   "body": "There's a long-standing bug in Chromium that incorrectly identifies 2-in-1 Windows PCs with external keyboard and mouse attached as having no \"fine\" inputs. Looks like Tailwind CSS 4 now relies on this \"feature\" which makes hover (and possibly other things) not work on projects using v4 on these PCs.\n\nHere's the issue on the Chromium issues tracker:\nhttps://issues.chromium.org/issues/40277167\n\nI'm attaching a video demonstrating this in action.\n\nhttps://github.com/user-attachments/assets/721dc115-e706-4883-9c79-5746dfb57cd9",
+   "labels": [
+    {
+     "name": "upstream"
+    }
+   ],
+   "created_at": "2025-02-14T06:47:42Z",
+   "updated_at": "2025-05-06T12:23:20Z",
+   "comments": 18,
+   "user": {
+    "login": "ailon"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/16531"
+  },
+  {
+   "number": 16784,
+   "title": "npx watch is case sensitve",
+   "body": "Version 4.0.7\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\nCLI only `npx tailwindcss`\n\n**What version of Node.js are you using?**\n\nv16.20.2\n\n**What browser are you using?**\n\nChrome\n\n\n\n\n\n\n**What operating system are you using?**\n\nWindows\n\n**Reproduction URL**\nhttps://github.com/Siphonophora/tailwind-watch-case-sensitive-repo\n\n**Describe your issue**\n\nWhen running the --watch command, it does not rebuild when the input file string has casing that is different than the actual casing. So, case insensitivity of windows paths is being only partially honored. Feels like it would be fine if this generated an error, but it appearing to build but failing was prett",
+   "labels": [],
+   "created_at": "2025-02-24T19:36:28Z",
+   "updated_at": "2026-03-30T09:13:16Z",
+   "comments": 5,
+   "user": {
+    "login": "Siphonophora"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/16784"
+  },
+  {
+   "number": 17246,
+   "title": "CLI Watch never end 2 CPU cores at 100%",
+   "body": "**What version of Tailwind CSS are you using?**\n\nv4.0.14\n\n**What version of Node.js are you using?**\n\nv20.18.0\n\n**What operating system are you using?**\n\nWindows 11\n\n**Reproduction URL**\n\nI just use the Tailwind4 directory of https://github.com/pinzonjulian/tailwind_css_cli_watch_bug.git\n\n```powershell\ngit clone https://github.com/pinzonjulian/tailwind_css_cli_watch_bug.git\ncd tailwind4\nnpm install tailwindcss @tailwindcss/cli\nnpx @tailwindcss/cli -i input.css -o output.css --watch\n```\n\n**Describe your issue**\n\nCommand never end, there is no output, 2 cores at 100%. \n\nIf I remove output.css, the process don't create it.\n\nWhen I remove --watch.\nIt works : \n\n```powershell\n> $env:DEBUG=1; npx @",
+   "labels": [
+    {
+     "name": "needs reproduction"
+    }
+   ],
+   "created_at": "2025-03-17T09:24:42Z",
+   "updated_at": "2026-10-06T15:40:03Z",
+   "comments": 27,
+   "user": {
+    "login": "deguich"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17246"
+  },
+  {
+   "number": 17412,
+   "title": "[v4.0.17] Infinite rebuild loop with `vite build --watch`, fixed in v4.0.6",
+   "body": "### What version of Tailwind CSS are you using?\nv4.0.17 (bug appears)  \nv4.0.6 (works correctly)\n\n### What build tool (or framework if it abstracts the build tool) are you using?\nVite 6.2.3\n\n### What version of Node.js are you using?\nv23.10.0\n\n### What version of npm are you using?\n10.9.2\n\n### What browser are you using?\nChrome\n\n### What operating system are you using?\nmacOS\n\n---\n\n### Describe the bug\n\nAfter upgrading to Tailwind CSS v4.0.17, running the following command causes an infinite rebuild loop:\n\n```bash\nvite build --watch\n```\n\nReproduction steps\n\n1. Install tailwindcss@4.0.17 and @tailwindcss/vite@4.0.17\n2. Run vite build --watch\n3. Notice the build restarts over and over\n4. Downgr",
+   "labels": [
+    {
+     "name": "vite"
+    }
+   ],
+   "created_at": "2025-03-27T15:34:24Z",
+   "updated_at": "2025-08-15T10:20:14Z",
+   "comments": 5,
+   "user": {
+    "login": "Bagmaz"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17412"
+  },
+  {
+   "number": 17451,
+   "title": "[4.0.17] Any command hanging forever on macOS with chip M1",
+   "body": "**What version of Tailwind CSS are you using?**\n\nFor example: v4.0.17\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\nhttps://github.com/rails/tailwindcss-rails\n\n**What operating system are you using?**\n\nmacOS Ventura - Chip M1\n\n**Reproduction URL**\n\nCreation of a new Rails app that includes TailwindCSS.\n\n`rails new test --css=tailwind`\n\nExecution of the watch command.\n\n`rails tailwindcss:watch`\n\n**Describe your issue**\n\nThe terminal hangs after executing the watch command. Same application worked well after downgrading it back to v3.\n\nI believe this is related to the hardware since I saw another user with M1 reporting the same issue here https://github.com",
+   "labels": [
+    {
+     "name": "standalone"
+    }
+   ],
+   "created_at": "2025-03-30T19:45:49Z",
+   "updated_at": "2025-10-29T01:49:10Z",
+   "comments": 7,
+   "user": {
+    "login": "niconisoria"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17451"
+  },
+  {
+   "number": 17646,
+   "title": "Input background is transparent when upgrading from v3 to v4",
+   "body": "I just upgraded from v3.4.17 to v4.1.3 and I noticed that the input elements now have a transparent background instead of white.\nBut there are no mentions for this in the upgrade guide, and the upgrade tool does not preserve the background color when upgrading to v4.\n\nIt seems that this was fixed in #14913 but then (mistakenly?) reverted by #15100\n",
+   "labels": [],
+   "created_at": "2025-04-11T08:26:10Z",
+   "updated_at": "2025-10-31T16:26:37Z",
+   "comments": 6,
+   "user": {
+    "login": "AntonioDiPassio"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17646"
+  },
+  {
+   "number": 17706,
+   "title": "Circular dependency because of index.css",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\n\n**What version of Tailwind CSS are you using?**\n\nv4.1.3\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\nVite 6.2.6\n\n**What version of Node.js are you using?**\n\nv22.14.0\n\n**What browser are you using?**\n\nChrome\n\n**What operating system are you using?**\n\nDebian GNU/Linux 12 (bookworm)\n\n**Reproduction URL**\n\nhttps://github.com/Nefcanto/TailwindCyclic\n\n**Describe your issue**\n\nWhen I save my `main.jsx` in my Vite + React + Tailwind project, I see this warning:\n\n> vite:hmr cir",
+   "labels": [
+    {
+     "name": "vite"
+    }
+   ],
+   "created_at": "2025-04-17T07:28:20Z",
+   "updated_at": "2026-08-06T10:57:51Z",
+   "comments": 19,
+   "user": {
+    "login": "Nefcanto"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17706"
+  },
+  {
+   "number": 17739,
+   "title": "No classes generated in monorepo setup with Yarn PnP",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\n\n**What version of Tailwind CSS are you using?**\n\nv4.0.8 / v4.1+\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\nVite 6.1+\n\n**What version of Node.js are you using?**\n\nv22\n\n**What browser are you using?**\n\nChrome latest\n\n**What operating system are you using?**\n\nmacOS\n\n**Reproduction URL**\n\nhttps://github.com/Wroud/tailwindcss-yarn-pnp\n\n**Describe your issue**\n\nI think that this problem is because yarn pnp doesn't use real file system paths, insted it will be something lik",
+   "labels": [],
+   "created_at": "2025-04-22T08:21:15Z",
+   "updated_at": "2026-03-30T09:12:32Z",
+   "comments": 14,
+   "user": {
+    "login": "Wroud"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17739"
+  },
+  {
+   "number": 17796,
+   "title": "Tailwind binary on linux x64-musl is just a bun wrapper",
+   "body": "<!-- Please provide all of the information requested below. We're a small team and without all of this information it's not possible for us to help and your bug report will be closed. -->\n\n**What version of Tailwind CSS are you using?**\n\nv4.1.3\n\n**What build tool (or framework if it abstracts the build tool) are you using?**\n\nStandalone CLI\n\n**What version of Node.js are you using?**\n\nN/A\n\n**What browser are you using?**\n\nN/A\n\n**What operating system are you using?**\n\nalpine 3:21\n\n**Reproduction URL**\n\nhttps://github.com/IxDay/tailwindcss\n\n**Describe your issue**\n\nWhen downloading and running the `tailwindcss-linux-x64-musl` I get the `bun` CLI and not tailwind. The bug is not present with `",
+   "labels": [
+    {
+     "name": "upstream"
+    }
+   ],
+   "created_at": "2025-04-27T05:20:32Z",
+   "updated_at": "2026-03-30T09:12:24Z",
+   "comments": 11,
+   "user": {
+    "login": "IxDay"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17796"
+  },
+  {
+   "number": 17958,
+   "title": "Error: Cannot find module '../lightningcss.linux-x64-musl.node'",
+   "body": "<img width=\"489\" alt=\"Image\" src=\"https://github.com/user-attachments/assets/56b469cf-00f4-4235-b8e0-8a17090c2dec\" />\nI had workaround working. but I see it will solve this but no.\n\n```\n#37 3.296 > next build\n#37 3.296\n#37 4.772    \u25b2 Next.js 15.3.1\n#37 4.773    - Environments: .env.production\n#37 4.840    Creating an optimized production build ...\n#37 59.97 Failed to compile.\n#37 59.97\n#37 59.98 app/layout.tsx\n#37 59.98 An error occurred in `next/font`.\n#37 59.98\n#37 59.98 Error: Cannot find module '../lightningcss.linux-x64-musl.node'\n#37 59.98 Require stack:\n#37 59.98 - /app/node_modules/lightningcss/node/index.js\n#37 59.98 - /app/node_modules/@tailwindcss/node/dist/index.js\n#37 59.98 - /a",
+   "labels": [
+    {
+     "name": "upstream"
+    }
+   ],
+   "created_at": "2025-05-09T14:26:48Z",
+   "updated_at": "2026-08-08T06:50:04Z",
+   "comments": 38,
+   "user": {
+    "login": "therealsras"
+   },
+   "state": "open",
+   "html_url": "https://github.com/tailwindlabs/tailwindcss/issues/17958"
+  }
+ ]
+}
