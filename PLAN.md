@@ -12,6 +12,7 @@
 - [x] Node tests 24/24 (core pinned to real captured issues)
 - [x] Browser QA 24/24, 0 app errors; screenshots inspected (one real spacing issue found and fixed in CSS)
 - [x] Local git commit
+- [x] Fix (23 Nov 2026, found by the live run in the deploy-verification step below): vuejs/core returned an empty board — the fetch read only the first 2 endpoint pages, which on that repo are all pull requests. `js/data.js` now pages until 200 real issues are collected (scan cap 10 pages; a cap-stopped walk is flagged `partial` and the status line says the pile is only partly read). 5 new Node data checks pin the paging — Node 29/29, browser QA 24/24. Detail in qa/INTERACTION_INVENTORY.md. The deploy-verification item below still stands: this fix needs its own live re-check after the push.
 
 ## Remaining (parent handles, in order)
 - [ ] Create the empty public repo `triagemate` in the user's browser (github.com/new — the connector cannot create repos), then push this folder via the connector snapshot, README included

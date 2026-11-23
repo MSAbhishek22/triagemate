@@ -21,3 +21,11 @@ Every visible control, what it does, and how it was verified. Browser QA: `qa/ru
 
 ## The one environment note
 This build VM's Chromium cannot tunnel out to api.github.com (the browser logs `ERR_TUNNEL_CONNECTION_FAILED`), so the live run inside the VM browser lands — correctly — in the app's plain "Could not reach GitHub" error state. The live path itself is verified from this same machine by curl (real API responses captured 23 Nov 2026, including the test fixture) and by the API's `Access-Control-Allow-Origin: *` header, which is what a judge's browser needs. Final live verification happens again on the public deployment (parent step).
+
+## Fix note — 23 Nov 2026 (later the same day)
+
+Live verification on the public deployment found a real defect: a run on vuejs/core came back with an empty board although the repo has hundreds of open issues. Cause: `js/data.js` fetched at most 2 pages (200 items) from the issues endpoint and filtered pull requests out only afterwards; on vuejs/core the 200 least-recently-updated items are all pull requests (299 open PRs sit ahead of its oldest open issue), so nothing survived the filter and the board read as "0 open issues".
+
+Fix: the fetch now keeps paging until 200 **real** issues are collected, the endpoint's pages run out, or a scan cap of 10 pages (1,000 items) is reached. If the cap is what stops the walk, the result carries a `partial` flag and the status line says so in plain words ("only part of the pile… some open issues are not shown"). A rate limit or any other fetch error mid-paging still throws the existing plain-words error — no partial board is ever presented as complete. Sort order (least-recently-updated first) and everything downstream are unchanged; row 3's behaviour above now reads "up to 200 real issues, paging past pull requests".
+
+Coverage: 5 new Node data checks in `tests/core.test.js` drive `fetchRepoIssues` against synthetic paged payloads (hand-made, in the endpoint's shape). The vuejs/core reproduction — pages 1–2 pure pull requests, real issues from page 3 — failed before the fix (0 issues returned where 40 were owed) and passes after. Node suite now **29/29**; browser QA unchanged at **24/24** (the VM browser still cannot reach the live API — see the environment note above). Re-verification of this fix on the public deployment happens after the parent pushes.

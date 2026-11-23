@@ -8,7 +8,7 @@ Built for **Homingo Hack Days, Edition 01** (open theme: AI for real problems) �
 Every open-source project has the same pile: bug reports with no steps to reproduce them, the same fault filed twice in different words, questions nobody answered, good reports untouched for a year. The maintainer's first hour goes on sorting, not fixing. TriageMate does the sorting pass and shows its work.
 
 ## What it does
-- **Read** — fetches the open issues from the public GitHub API, least-recently-touched first (the neglected end), up to 200.
+- **Read** — fetches open issues from the public GitHub API, least-recently-touched first (the neglected end), up to 200 real issues. The endpoint mixes pull requests into that list, so a pass keeps paging past them — up to 10 pages (1,000 items) scanned to find the 200. If the scan cap stops it first, the page says the pile is only partly read.
 - **Classify** — each issue is read as a bug, feature request, question, docs matter, or honestly "needs a look". The exact words and labels behind the read are printed on the card, so anyone can check it against the real issue.
 - **Check** — bug reports are checked for the basics: steps to reproduce, the version, the system. Missing pieces are listed, and a short reply asking for exactly those pieces is drafted.
 - **Link** — issue titles are compared pairwise; near-identical wording is flagged as a likely duplicate, with the match strength shown.
@@ -28,16 +28,16 @@ Type any public repo as `owner/repo` (or paste a GitHub link) and press **Run tr
 
 ## How it is built
 - `js/core.js` — the whole agent brain as pure functions: repo-input parsing, classification, missing-basics checks, duplicate detection (Jaccard similarity on title words), staleness, priority scoring, plan building, markdown export. It runs in the browser and in the Node tests unchanged.
-- `js/data.js` — the GitHub API layer (repo + issues, pull requests filtered out, 404 / rate-limit / network errors turned into plain sentences) and the sample loader.
+- `js/data.js` — the GitHub API layer (repo + issues; pages through the endpoint skipping pull requests until 200 real issues are read, the endpoint runs out of pages, or the 10-page scan cap is hit; 404 / rate-limit / network errors turned into plain sentences) and the sample loader.
 - `js/app.js` — the page: summary strip, filterable board, tickable plan, clipboard + download export, per-repo tick persistence in localStorage.
 - `index.html` + `css/styles.css` — the landing (problem → the fix → the desk → what a pass gives you → honest limits) in the "Triage Desk" identity: paper, ink, a red pencil. The reasoning is in `design/DESIGN_CONSTITUTION.md`.
 
 ## Tests
 ```bash
-node tests/core.test.js   # 24 checks, no dependencies
+node tests/core.test.js   # 29 checks, no dependencies
 python3 qa/run_qa.py      # browser QA in Chromium — 24 checks (needs playwright)
 ```
-The Node tests pin the core to **real issues** captured from the GitHub API (`tests/fixture-issues.json` — tailwindlabs/tailwindcss, captured 23 Nov 2026; a test fixture and the app's offline sample only — the app itself fetches live). A few small hand-made cases test single rules and are marked as such in the test file. The browser QA drives the real page: sample flow, filters, plan ticks, the markdown download, bad input, and error handling.
+The Node tests pin the core to **real issues** captured from the GitHub API (`tests/fixture-issues.json` — tailwindlabs/tailwindcss, captured 23 Nov 2026; a test fixture and the app's offline sample only — the app itself fetches live). A few small hand-made cases test single rules and are marked as such in the test file. Five more Node checks drive the fetch itself against hand-made paged payloads in the endpoint's shape — pages of pure pull requests before the real issues, the 200-issue stop, the scan cap, a rate limit arriving mid-paging — because the starved-board bug they pin lived in the paging, not the core. The browser QA drives the real page: sample flow, filters, plan ticks, the markdown download, bad input, and error handling.
 
 ## What existed before 21 Nov 2026
 Nothing of TriageMate. It was designed and built inside the Homingo build window (21 Nov – 6 Dec 2026). The only outside pieces are the public GitHub API and system font stacks. No libraries, no frameworks.
@@ -48,4 +48,4 @@ The code was written with an AI coding assistant (Claude, by Anthropic) under th
 ## Limits, plainly
 - **Read-only by design.** TriageMate never asks for a GitHub token, so it cannot post, label or close anything. The approved plan is a checklist you carry out yourself.
 - **It reads words, not minds.** Classification works from titles, text and labels. When the signal is weak it says "needs a look" rather than guessing.
-- **GitHub's free limit applies:** 60 API requests an hour per connection with no key. A pass reads at most 200 open issues and says so on the page.
+- **GitHub's free limit applies:** 60 API requests an hour per connection with no key. A pass reads at most 200 open issues and says so on the page. Finding them can take up to 10 page requests on a pull-request-heavy repo; if the scan stops at that cap, the status line says the pile is only partly read rather than letting a short board pass as the whole story.

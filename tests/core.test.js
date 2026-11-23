@@ -140,3 +140,122 @@ check('markdown export contains ticked actions only', () => {
 });
 
 console.log('\n' + passed + ' checks passed' + (process.exitCode ? ' — WITH FAILURES' : ''));
+
+/* ---------- data layer: fetchRepoIssues paging (synthetic paged fixture) ----------
+   Hand-made page payloads in the GitHub issues endpoint's shape — the endpoint
+   mixes pull requests into the issues list, which is the case these checks pin.
+   The pages are a test fixture only; the app itself always fetches live. */
+const TriageData = require('../js/data.js').TriageData;
+
+function ghItem(n, isPR) {
+  const item = {
+    number: n, title: (isPR ? 'Pull request ' : 'Issue ') + n, body: 'body ' + n,
+    labels: [], created_at: '2024-01-01T00:00:00Z', updated_at: '2024-01-02T00:00:00Z',
+    comments: 0, user: { login: 'someone' }, state: 'open',
+    html_url: 'https://github.com/o/r/issues/' + n
+  };
+  if (isPR) item.pull_request = { url: 'https://api.github.com/repos/o/r/pulls/' + n };
+  return item;
+}
+function ghPage(start, count, prCount) {
+  const items = [];
+  for (let i = 0; i < count; i++) items.push(ghItem(start + i, i < prCount));
+  return items;
+}
+function okRes(payload) {
+  return { status: 200, ok: true, headers: { get: () => null }, json: async () => payload };
+}
+function errRes(status) {
+  return { status, ok: false, headers: { get: h => (h === 'x-ratelimit-reset' ? '1890000000' : null) }, json: async () => ({}) };
+}
+// Serves the meta request, then the given pages by their ?page= number.
+// opts.failPage/failStatus make one page answer with an error status instead.
+function stubFetch(pages, opts) {
+  const calls = [];
+  const fn = async (url) => {
+    calls.push(url);
+    if (!url.includes('/issues?')) {
+      return okRes({ full_name: 'o/r', open_issues_count: 999, description: '', html_url: 'https://github.com/o/r' });
+    }
+    const page = Number(new URL(url).searchParams.get('page'));
+    if (opts && opts.failPage === page) return errRes(opts.failStatus || 403);
+    return okRes(pages[page] || []);
+  };
+  fn.issueCalls = () => calls.filter(u => u.includes('/issues?'));
+  return fn;
+}
+async function withFetch(stub, fn) {
+  const real = global.fetch;
+  global.fetch = stub;
+  try { return await fn(); } finally { global.fetch = real; }
+}
+
+let dpassed = 0;
+async function acheck(name, fn) {
+  try { await fn(); dpassed++; console.log('  ok  ' + name); }
+  catch (e) { console.error('FAIL  ' + name + '\n      ' + e.message); process.exitCode = 1; }
+}
+
+async function dataTests() {
+  console.log('fetchRepoIssues — paging past pull requests (synthetic fixture)');
+
+  await acheck('pages of pure pull requests do not starve the board (the vuejs/core case)', async () => {
+    // Pages 1–2 are 100% pull requests; the real issues start on page 3.
+    const stub = stubFetch({
+      1: ghPage(1, 100, 100),
+      2: ghPage(101, 100, 100),
+      3: ghPage(201, 100, 70),   // 30 real issues among 70 PRs
+      4: ghPage(301, 20, 10)     // short page: 10 more issues, then the endpoint ends
+    });
+    const out = await withFetch(stub, () => TriageData.fetchRepoIssues('o', 'r'));
+    assert.strictEqual(out.issues.length, 40);
+    assert.ok(out.issues.every(i => !String(i.title).startsWith('Pull request')), 'a PR leaked into the board');
+    assert.strictEqual(out.partial, false);
+    assert.strictEqual(stub.issueCalls().length, 4);
+    assert.ok(stub.issueCalls()[0].includes('sort=updated&direction=asc'), 'sort order changed: ' + stub.issueCalls()[0]);
+  });
+
+  await acheck('stops at exactly 200 real issues and asks for no more pages', async () => {
+    const stub = stubFetch({
+      1: ghPage(1, 100, 40),     // 60 issues
+      2: ghPage(101, 100, 40),   // 60 more (120)
+      3: ghPage(201, 100, 0),    // plenty more — only 80 of them are taken
+      4: ghPage(301, 100, 0)
+    });
+    const out = await withFetch(stub, () => TriageData.fetchRepoIssues('o', 'r'));
+    assert.strictEqual(out.issues.length, 200);
+    assert.strictEqual(stub.issueCalls().length, 3);
+  });
+
+  await acheck('hitting the page cap with issues still unfetched is flagged partial, never silent', async () => {
+    const pages = {};
+    for (let p = 1; p <= TriageData.MAX_PAGES; p++) pages[p] = ghPage((p - 1) * 100 + 1, 100, 97); // 3 issues a page
+    pages[TriageData.MAX_PAGES + 1] = ghPage(TriageData.MAX_PAGES * 100 + 1, 100, 0); // must never be read
+    const stub = stubFetch(pages);
+    const out = await withFetch(stub, () => TriageData.fetchRepoIssues('o', 'r'));
+    assert.strictEqual(out.issues.length, 3 * TriageData.MAX_PAGES);
+    assert.strictEqual(out.partial, true);
+    assert.strictEqual(stub.issueCalls().length, TriageData.MAX_PAGES);
+  });
+
+  await acheck('a rate limit mid-paging surfaces as the plain ratelimit error, not a partial board', async () => {
+    const stub = stubFetch({ 1: ghPage(1, 100, 50) }, { failPage: 2, failStatus: 403 });
+    let caught = null;
+    try { await withFetch(stub, () => TriageData.fetchRepoIssues('o', 'r')); }
+    catch (e) { caught = e; }
+    assert.ok(caught, 'expected the fetch to throw');
+    assert.strictEqual(caught.kind, 'ratelimit');
+    assert.ok(caught.message.includes('free limit'), 'error lost its plain words: ' + caught.message);
+  });
+
+  await acheck('a short first page ends paging (endpoint exhausted, not partial)', async () => {
+    const stub = stubFetch({ 1: ghPage(1, 12, 7) }); // 5 issues, page not full
+    const out = await withFetch(stub, () => TriageData.fetchRepoIssues('o', 'r'));
+    assert.strictEqual(out.issues.length, 5);
+    assert.strictEqual(out.partial, false);
+    assert.strictEqual(stub.issueCalls().length, 1);
+  });
+
+  console.log('\n' + dpassed + ' data checks passed' + (process.exitCode ? ' — WITH FAILURES' : ''));
+}
+dataTests();

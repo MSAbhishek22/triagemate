@@ -117,7 +117,9 @@
     setStatus(
       isSample
         ? 'Sample loaded — real issues captured from tailwindlabs/tailwindcss on 23 Nov 2026. This is not live data.'
-        : 'Done. ' + out.issues.length + ' open issues read from ' + out.repo.full + ', fetched just now from the GitHub API.',
+        : out.partial
+          ? 'Done. ' + out.issues.length + ' open issues read from ' + out.repo.full + ' — only part of the pile: the scan stopped at its page limit before reaching the rest, so some open issues are not shown.'
+          : 'Done. ' + out.issues.length + ' open issues read from ' + out.repo.full + ', fetched just now from the GitHub API.',
       isSample ? 'sample' : 'ok');
     els.results.scrollIntoView({ behavior: document.body.classList.contains('low-motion') ? 'auto' : 'smooth', block: 'start' });
   }

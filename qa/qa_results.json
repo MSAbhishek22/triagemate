@@ -2,7 +2,7 @@
  "passed": 24,
  "total": 24,
  "failed": [],
- "when": "2026-11-23 10:26 IST",
+ "when": "2026-11-23 10:45 IST",
  "live_run_in_vm_browser": "kind=error: Could not reach GitHub. Check the connection and try again.",
  "network_note": "VM Chromium egress tunnel to api.github.com fails (ERR_TUNNEL_CONNECTION_FAILED); live API verified via curl from the VM and CORS header check."
 }

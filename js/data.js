@@ -4,7 +4,11 @@
   'use strict';
 
   const API = 'https://api.github.com';
-  const MAX_PAGES = 2;        // at most 200 open issues fetched
+  const MAX_ISSUES = 200;     // a pass reads at most 200 real open issues
+  const MAX_PAGES = 10;       // scan cap: at most 10 pages (1,000 endpoint items) are
+                              // scanned while looking for those 200 — the issues
+                              // endpoint mixes in pull requests, so the pages a
+                              // pass must walk past vary from repo to repo
   const PER_PAGE = 100;
 
   function ghError(kind, message, extra) {
@@ -35,16 +39,24 @@
     return res.json();
   }
 
-  // Fetches the repo and its least-recently-updated open issues (the neglected end first).
+  // Fetches the repo and its least-recently-updated open issues (the neglected end
+  // first). Keeps paging until MAX_ISSUES real issues are collected — pull requests
+  // are skipped as they are met, however many pages that takes — until the endpoint
+  // runs out of pages, or until the MAX_PAGES scan cap. A fetch error mid-paging
+  // (rate limit included) throws, as before: no partial board is ever returned
+  // dressed as a complete one. If the scan cap is what stopped the walk, the
+  // result is flagged `partial` so the page can say so in plain words.
   async function fetchRepoIssues(owner, repo, onProgress) {
     const meta = await fetchJson(API + '/repos/' + owner + '/' + repo);
     const issues = [];
+    let partial = false;
     for (let page = 1; page <= MAX_PAGES; page++) {
       if (onProgress) onProgress(page);
       const batch = await fetchJson(API + '/repos/' + owner + '/' + repo +
         '/issues?state=open&sort=updated&direction=asc&per_page=' + PER_PAGE + '&page=' + page);
       for (const item of batch) {
         if (item.pull_request) continue; // the issues endpoint mixes in pull requests
+        if (issues.length >= MAX_ISSUES) break;
         issues.push({
           number: item.number, title: item.title, body: item.body || '',
           labels: (item.labels || []).map(l => ({ name: l.name })),
@@ -53,11 +65,15 @@
           state: item.state, html_url: item.html_url
         });
       }
-      if (batch.length < PER_PAGE) break;
+      if (issues.length >= MAX_ISSUES) break; // the 200 this pass reads are in
+      if (batch.length < PER_PAGE) break;     // the endpoint has no more pages
+      if (page === MAX_PAGES) partial = true; // the scan cap stopped the walk,
+                                              // with a full page just read — more
+                                              // open issues may sit beyond it
     }
     return {
       repo: { full: meta.full_name, openIssues: meta.open_issues_count, description: meta.description || '', url: meta.html_url },
-      issues, fetchedAt: new Date()
+      issues, fetchedAt: new Date(), partial
     };
   }
 
@@ -72,5 +88,5 @@
     };
   }
 
-  root.TriageData = { fetchRepoIssues, loadSample, MAX_PAGES, PER_PAGE };
+  root.TriageData = { fetchRepoIssues, loadSample, MAX_ISSUES, MAX_PAGES, PER_PAGE };
 })(typeof self !== 'undefined' ? self : this);

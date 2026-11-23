@@ -16,4 +16,4 @@ Read this first, then `VERIFICATION.md`, `IDEATION.md` and `design/DESIGN_CONSTI
 - State lives in the submission ledger and this folder's notes — update both when something changes state.
 
 ## State of the build
-- 23 Nov 2026: event verified (VERIFICATION.md), concept picked (IDEATION.md), build complete locally — Node tests 24/24, browser QA 24/24, committed. Remaining: repo creation in the user's browser → push → Pages → live verification → demo video from live → file from the Homingo dashboard in the 4–6 Dec window. See PLAN.md.
+- 23 Nov 2026: event verified (VERIFICATION.md), concept picked (IDEATION.md), build complete locally — Node tests 29/29 (24 core + 5 data-paging checks added 23 Nov for the PR-starvation fix), browser QA 24/24, committed. Remaining: repo creation in the user's browser → push → Pages → live verification → demo video from live → file from the Homingo dashboard in the 4–6 Dec window. See PLAN.md.
