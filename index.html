@@ -54,10 +54,14 @@
         <p class="stack-caption">Real open issues from a public repo, read on 23 Nov 2026.</p>
       </div>
     </div>
+    <div class="wrap hero3d-wrap">
+      <canvas id="hero3d" aria-label="3D view of the issues pile sorted into three ranked stacks"></canvas>
+      <p class="hero3d-cap">The pile, sorted in 3D — drag to spin. <a class="scroll-cue" href="#problem">Why sorting eats the first hour ↓</a></p>
+    </div>
   </section>
 
   <!-- PROBLEM -->
-  <section class="section">
+  <section class="section" id="problem">
     <div class="wrap">
       <p class="kicker">01 — The problem</p>
       <h2>Maintainers sort before they can fix.</h2>
@@ -173,5 +177,7 @@
 <script src="js/core.js"></script>
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/hero3d.js"></script>
 </body>
 </html>
