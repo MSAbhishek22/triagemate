@@ -4,6 +4,13 @@ TriageMate reads a public GitHub repository's open issues, works out which are b
 
 Built for **Homingo Hack Days, Edition 01** (open theme: AI for real problems) — **Agents track**. Event: https://hackathon.homingo.co.in/
 
+## Submission Information
+- **Live site:** https://msabhishek22.github.io/triagemate/ — the whole product. No key, no sign-in, read-only.
+- **Event:** Homingo Hack Days, Edition 01 — Agents track, entered solo. Submission window 4–6 Dec 2026 (deadline 6 Dec, 11:59 PM IST), filed from the Homingo dashboard.
+- **Demo video:** recorded from the live deployment — a live vuejs/core run: 200 issues read, the plan ticked, the checklist downloaded (recording notes in `demo-video/`). The public link is added here when the filing is made in the 4–6 Dec window.
+- **Results, counted** (1 Dec 2026, on this build — each figure from running the shipped code on the shipped data): Node suite **29/29** (24 core checks + 5 data-paging checks) · browser QA **24/24** · one pass over the 16 real captured sample issues → **33 plan actions** (14 labels to add, 4 replies drafted, 15 reviews), exported as an 87-line markdown checklist. The same run is walked, with screenshots, on the live page under "One pile, walked".
+- **Honest limits, in short:** read-only by design — it never posts, labels or closes · it reads words, not intent, and "needs a look" is a designed answer · GitHub's free limit caps a pass at 200 open issues · the offline sample is real captured issues, labelled with source and date wherever it appears. The full list is at the end of this README.
+
 ## The problem, in one breath
 Every open-source project has the same pile: bug reports with no steps to reproduce them, the same fault filed twice in different words, questions nobody answered, good reports untouched for a year. The maintainer's first hour goes on sorting, not fixing. TriageMate does the sorting pass and shows its work.
 

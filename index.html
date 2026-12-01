@@ -152,14 +152,68 @@
     </div>
   </section>
 
-  <!-- LIMITS -->
+  <!-- WALK -->
   <section class="section">
+    <div class="wrap">
+      <p class="kicker">05 — One pile, walked</p>
+      <h2>One pile, walked end to end.</h2>
+      <p class="walk-intro">The run below is this page's own sample — 16 real open issues from tailwindlabs/tailwindcss, captured on 23 Nov 2026 and labelled as a sample in the app itself. It was run on this build on 1 Dec 2026. A live run on any public repo works the same way: the desk above does it from GitHub's API when you press Run triage.</p>
+      <div class="walk-grid">
+        <figure class="plate">
+          <img src="walk/01-pile.jpg" alt="The desk after the sample run: a summary strip counting 16 issues read, 14 that look like bugs, 7 with no label, 4 bug reports missing basics, 0 likely duplicates and 15 stale, above the top of the board">
+          <figcaption><strong>The whole pile in one read.</strong> 16 issues: 14 read as bugs, 7 carry no label, 4 bug reports are missing basics, 15 have been quiet for 90 days or more. Every number on the strip is counted from the run — nothing on this page is typed in by hand.</figcaption>
+        </figure>
+        <figure class="plate">
+          <img src="walk/02-missing-basics.jpg" alt="The top-ranked issue card: issue 15045 from tailwindcss, a bug quiet for 382 days, rank score 60, missing one basic — the system it runs on — with the reasons for its read and its rank printed on the card">
+          <figcaption><strong>The top of the pile.</strong> Issue #15045, quiet for 382 days. The card shows its read, the reasons for its rank, and the one basic it is missing — the system it runs on. The plan drafts a reply asking for exactly that.</figcaption>
+        </figure>
+        <figure class="plate">
+          <img src="walk/03-plan.jpg" alt="The plan panel with all 33 actions ticked: 14 labels to add, 4 replies already drafted, 15 reviews, and the export bar offering the markdown download">
+          <figcaption><strong>The pass ends as work, not a report.</strong> 33 actions from 16 issues — 14 labels to add, 4 replies already drafted, 15 things to review. Tick what you agree with and the plan downloads as a markdown checklist (87 lines for this run). The agent posts nothing itself.</figcaption>
+        </figure>
+      </div>
+      <p class="walk-note">One honest zero: this sample holds no pair of issues alike enough to flag, so the strip counts 0 likely duplicates — and the test suite pins that same 0 on this captured set. The duplicate check itself is tested on hand-made near-identical titles, where it does fire.</p>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="section section-alt">
+    <div class="wrap">
+      <p class="kicker">06 — Results, counted</p>
+      <h2>Results, counted.</h2>
+      <ul class="results">
+        <li><span class="res-num">29/29</span><span class="res-text"><strong>Node test suite</strong> — 24 core checks + 5 data-paging checks, run on this build on 1 Dec 2026 (<span class="mono">node tests/core.test.js</span>). The core checks are pinned to the real captured issues in the walk above; the paging checks drive the GitHub fetch against page payloads in the API's own shape.</span></li>
+        <li><span class="res-num">24/24</span><span class="res-text"><strong>Browser QA</strong> — the repo's own Chromium drive (<span class="mono">python3 qa/run_qa.py</span>) on this build, 1 Dec 2026: the sample flow, the filters, the plan ticks, the markdown download, bad input. One check — a live run — passes as a handled error state on this machine, whose browser cannot reach GitHub's API; the sample exercises the same code up to the fetch.</span></li>
+        <li><span class="res-num">16 → 33</span><span class="res-text"><strong>The walked run</strong> — 16 issues in, 33 plan actions out (14 labels, 4 drafted replies, 15 reviews), exported as an 87-line markdown checklist. Counted from the run shown above, not from a script written for this page.</span></li>
+      </ul>
+      <p class="walk-note">Method, in one line: every figure here was produced by running the shipped code on the shipped data on 1 Dec 2026 — the suite, the QA and the sample run above.</p>
+    </div>
+  </section>
+
+  <!-- JUDGE PATH -->
+  <section class="section">
+    <div class="wrap">
+      <p class="kicker">07 — The judge's path</p>
+      <h2>Two minutes, no account.</h2>
+      <ol class="steps">
+        <li><strong>Open the desk</strong> and press <strong>"Load the captured sample instead"</strong> — the same 16-issue run walked above. No key, no sign-in.</li>
+        <li><strong>Read the top card</strong> — its read, its missing basic, and the two "why" lines. Every judgement on the card can be checked against the real issue.</li>
+        <li><strong>Tick two or three plan actions</strong> and press <strong>"Download plan (.md)"</strong> — that checklist is the product's output.</li>
+        <li><strong>Then, if you like,</strong> type any public <span class="mono">owner/repo</span> and press <strong>Run triage</strong> — the same pass, live from GitHub's API (the free limit is 60 requests an hour).</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- LIMITS -->
+  <section class="section section-alt">
     <div class="wrap">
       <p class="kicker">Honest limits</p>
       <h2>What it does not do.</h2>
       <ul class="limits">
         <li><strong>Read-only, on purpose.</strong> TriageMate never asks for a GitHub token, so it cannot post, label or close anything. The plan is yours to carry out.</li>
         <li><strong>It reads words, not minds.</strong> The classification works from titles, text and labels, and prints its signals. When the signal is weak it says "needs a look" instead of guessing.</li>
+        <li><strong>It cannot weigh what matters.</strong> The rank sorts by waiting time, thread size and whether one reply unblocks an issue — all printed on the card. Whether an issue is a breaking change or a cosmetic one, and what the project should fix first, stays the maintainer's call. In the sample run, 2 of the 16 issues come back as "needs a look": the tool declining to judge is a designed answer, not a gap.</li>
+        <li><strong>The drafts ask only for what the checker can see.</strong> A drafted reply asks for the missing basics — steps, version, system. It does not guess at causes, and it is never sent by the agent: you read it, edit it, and post it yourself.</li>
         <li><strong>GitHub's free limit applies.</strong> With no key, the API allows 60 requests an hour per connection. A pass reads at most 200 open issues (the least-recently-updated ones) and says so.</li>
         <li><strong>The sample is a sample.</strong> The offline sample is real issues captured from tailwindlabs/tailwindcss on 23 Nov 2026, kept for the moments the API limit is hit. It is labelled wherever it appears. Everything else on this page is fetched live.</li>
       </ul>

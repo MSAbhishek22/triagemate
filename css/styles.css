@@ -209,3 +209,19 @@ body.low-motion .stamp { animation: none; }
 @media (max-width: 860px) {
   #hero3d { height: 260px; }
 }
+
+/* winner pass — walk, results, judge path (same desk tokens) */
+.walk-intro { max-width: 760px; font-size: 16px; }
+.walk-grid { display: grid; gap: 22px; margin-top: 26px; }
+.plate { margin: 0; background: var(--panel); border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.plate img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--hair); }
+.plate figcaption { padding: 14px 16px; font-size: 14px; line-height: 1.55; }
+.walk-note { margin-top: 22px; max-width: 760px; font-size: 14px; color: var(--ink-soft); }
+.results { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 860px; }
+.results li { display: flex; gap: 18px; align-items: baseline; background: var(--panel); border: 1px solid var(--ink); border-radius: 8px; padding: 16px 18px; }
+.res-num { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 20px; font-weight: 700; color: var(--red); white-space: nowrap; }
+.res-text { font-size: 14px; line-height: 1.55; }
+.mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 13px; }
+@media (max-width: 860px) {
+  .results li { flex-direction: column; gap: 6px; }
+}
